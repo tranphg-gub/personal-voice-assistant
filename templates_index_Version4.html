@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Assistant - PTIT AIoT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <span>PTIT Assistant</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-item active" onclick="switchTab('chat')">
+                    <i class="fas fa-comments"></i>
+                    <span>Trò Chuyện</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('history')">
+                    <i class="fas fa-history"></i>
+                    <span>Lịch Sử</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>Cài Đặt</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="info-box">
+                    <p class="info-title">💡 Mẹo</p>
+                    <p class="info-text">Bạn có thể hỏi về tuyển sinh, AIoT, hoặc các chương trình đại học</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title">Trợ Lý Ảo PTIT</h1>
+                    <p class="page-subtitle">Hỏi đáp bằng giọng nói hoặc văn bản</p>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <span id="status-indicator" class="status-dot status-idle"></span>
+                        <span id="status-text">Sẵn sàng</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab Content -->
+            <div class="tabs-container">
+                <!-- Chat Tab -->
+                <div id="chat-tab" class="tab-content active">
+                    <div class="chat-wrapper">
+                        <!-- Chat Messages -->
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="welcome-message">
+                                <div class="welcome-icon">
+                                    <i class="fas fa-microphone-alt"></i>
+                                </div>
+                                <h2>Chào mừng bạn!</h2>
+                                <p>Hãy bắt đầu bằng cách nhấp vào nút 🎤 hoặc gõ câu hỏi của bạn</p>
+                                <div class="quick-questions">
+                                    <p class="quick-label">Các câu hỏi gợi ý:</p>
+                                    <button class="quick-btn" onclick="quickQuestion('Thông tin tuyển sinh PTIT')">
+                                        <i class="fas fa-graduation-cap"></i> Tuyển sinh
+                                    </button>
+                                    <button class="quick-btn" onclick="quickQuestion('AIoT là gì')">
+                                        <i class="fas fa-microchip"></i> AIoT
+                                    </button>
+                                    <button class="quick-btn" onclick="quickQuestion('Điều kiện xét tuyển')">
+                                        <i class="fas fa-check-circle"></i> Điều kiện
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input Area -->
+                        <div class="input-area">
+                            <!-- Voice and Text Controls -->
+                            <div class="controls-row">
+                                <button id="start-btn" class="btn btn-voice" title="Bắt đầu nói">
+                                    <i class="fas fa-microphone"></i>
+                                    <span class="btn-label">Nói</span>
+                                </button>
+                                <button id="stop-btn" class="btn btn-stop" disabled title="Dừng lại">
+                                    <i class="fas fa-stop"></i>
+                                    <span class="btn-label">Dừng</span>
+                                </button>
+                                <div class="input-wrapper">
+                                    <input type="text" id="text-input" placeholder="Nhập câu hỏi của bạn..." class="text-input">
+                                    <button id="submit-text-btn" class="btn btn-send">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                                <button id="clear-btn" class="btn btn-clear" title="Xóa">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+
+                            <!-- Transcription Display -->
+                            <div id="transcription-area" class="transcription-area" style="display: none;">
+                                <div class="transcription-content">
+                                    <p class="transcription-label">Bạn nói:</p>
+                                    <p id="transcription-text" class="transcription-text"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="history-tab" class="tab-content">
+                    <div class="history-container">
+                        <div class="history-header">
+                            <h3>Lịch Sử Cuộc Trò Chuyện</h3>
+                            <button id="clear-history-btn" class="btn btn-small btn-danger">
+                                <i class="fas fa-trash"></i> Xóa Lịch Sử
+                            </button>
+                        </div>
+                        <div id="history-list" class="history-list">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>Chưa có cuộc trò chuyện nào</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="settings-tab" class="tab-content">
+                    <div class="settings-container">
+                        <div class="settings-section">
+                            <h3>Cài Đặt Giọng Nói</h3>
+                            <div class="setting-item">
+                                <label for="lang-select">Ngôn ngữ:</label>
+                                <select id="lang-select" class="form-control">
+                                    <option value="en-US">English (US)</option>
+                                    <option value="vi-VN">Tiếng Việt</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label for="speech-rate">Tốc độ phát âm:</label>
+                                <input type="range" id="speech-rate" min="0.5" max="2" step="0.1" value="1" class="form-control">
+                                <span id="rate-value">1.0x</span>
+                            </div>
+                            <div class="setting-item">
+                                <label for="speech-pitch">Cao độ:</label>
+                                <input type="range" id="speech-pitch" min="0.5" max="2" step="0.1" value="1" class="form-control">
+                                <span id="pitch-value">1.0</span>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Cài Đặt Khác</h3>
+                            <div class="setting-item">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="auto-speak" checked>
+                                    <span>Tự động phát âm câu trả lời</span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="show-notifications" checked>
+                                    <span>Hiển thị thông báo</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Thông Tin</h3>
+                            <div class="info-item">
+                                <p><strong>Phiên bản:</strong> 1.0.0</p>
+                                <p><strong>Trình duyệt hỗ trợ:</strong> Chrome, Edge, Safari, Firefox</p>
+                                <p><strong>Được phát triển cho:</strong> PTIT AIoT Program</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Side Panel for Messages -->
+        <aside class="message-panel" id="message-panel">
+            <div class="message-panel-header">
+                <h3>Câu Trả Lời</h3>
+                <button class="btn-close" onclick="closeMessagePanel()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="message-panel-content">
+                <p id="answer-text-full">Chờ câu trả lời...</p>
+                <div id="link-container" class="link-container" style="display: none;">
+                    <div class="link-header">
+                        <i class="fas fa-link"></i>
+                        <span>Liên kết liên quan:</span>
+                    </div>
+                    <a id="response-link" href="#" target="_blank" class="response-link">
+                        <i class="fas fa-external-link-alt"></i>
+                        Mở Trang UDU
+                    </a>
+                </div>
+                <div class="message-actions">
+                    <button id="speak-answer" class="btn btn-small" disabled>
+                        <i class="fas fa-volume-up"></i> Phát Âm
+                    </button>
+                    <button id="copy-answer" class="btn btn-small">
+                        <i class="fas fa-copy"></i> Sao Chép
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal for Full Message -->
+    <div id="fullscreen-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Chi Tiết Câu Trả Lời</h2>
+                <button class="btn-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="question-section">
+                    <h3>Câu Hỏi:</h3>
+                    <p id="modal-question"></p>
+                </div>
+                <div class="answer-section">
+                    <h3>Câu Trả Lời:</h3>
+                    <p id="modal-answer"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
